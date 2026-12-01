@@ -1,3 +1,13 @@
+import type { ImageMetadata } from 'astro';
+import haituoRidge from '../assets/life/haituo-ridge.webp';
+import snowSunset from '../assets/life/snow-sunset.webp';
+import beachJapan from '../assets/life/beach-japan.webp';
+import haituo30k from '../assets/life/haituo-30k.webp';
+import climbing from '../assets/life/climbing.webp';
+import artBasel from '../assets/life/art-basel.webp';
+import cyberFigure from '../assets/life/cyber-figure.webp';
+import beforeRun from '../assets/life/before-run.webp';
+
 export type Step = {
   id: string;
   no: string;
@@ -151,20 +161,19 @@ export const cases: CaseMeta[] = [
 ];
 
 export type Photo = {
-  src: string;
-  w: number;
-  h: number;
+  img: ImageMetadata;
   alt: string;
   caption: string;
 };
 
+// 原图在 src/assets/life，构建时由 Astro 按显示尺寸生成多档 webp
 export const lifePhotos: Photo[] = [
-  { src: '/images/life/haituo-ridge.webp', w: 474, h: 1100, alt: '越野跑途中，拄着登山杖站在长满草的山坡上', caption: '海陀山 30K，跑到一半' },
-  { src: '/images/life/snow-sunset.webp', w: 1100, h: 645, alt: '戴着头灯和兜帽，身后是日落时的雪山', caption: '雪山上看日落' },
-  { src: '/images/life/beach-japan.webp', w: 874, h: 1100, alt: '在海边沿着浪花往前走，远处是岛上的灯塔', caption: '日本，海边走走' },
-  { src: '/images/life/haituo-30k.webp', w: 372, h: 1100, alt: '赛前在起点前比手势，胸前别着号码布', caption: '海陀山 30K 起点' },
-  { src: '/images/life/climbing.webp', w: 354, h: 1100, alt: '俯拍在室内抱石墙上攀爬', caption: '攀岩' },
-  { src: '/images/life/art-basel.webp', w: 1080, h: 817, alt: '站在 Art Basel 的展墙前', caption: 'Art Basel' },
-  { src: '/images/life/cyber-figure.webp', w: 1100, h: 832, alt: '展览中一件银色头饰、发光胸针的人形装置', caption: '展里的"赛博人"' },
-  { src: '/images/life/before-run.webp', w: 931, h: 1100, alt: '戴着跑帽和运动眼镜对着镜子自拍', caption: '出发跑山前' },
+  { img: haituoRidge, alt: '越野跑途中，拄着登山杖站在长满草的山坡上', caption: '海陀山 30K，跑到一半' },
+  { img: snowSunset, alt: '戴着头灯和兜帽，身后是日落时的雪山', caption: '雪山上看日落' },
+  { img: beachJapan, alt: '在海边沿着浪花往前走，远处是岛上的灯塔', caption: '日本，海边走走' },
+  { img: haituo30k, alt: '赛前在起点前比手势，胸前别着号码布', caption: '海陀山 30K 起点' },
+  { img: climbing, alt: '俯拍在室内抱石墙上攀爬', caption: '攀岩' },
+  { img: artBasel, alt: '站在 Art Basel 的展墙前', caption: 'Art Basel' },
+  { img: cyberFigure, alt: '展览中一件银色头饰、发光胸针的人形装置', caption: '展里的"赛博人"' },
+  { img: beforeRun, alt: '戴着跑帽和运动眼镜对着镜子自拍', caption: '出发跑山前' },
 ];

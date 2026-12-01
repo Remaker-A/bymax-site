@@ -2,6 +2,7 @@
 // 照片堆：像一叠洗出来的照片，可以拖动，点击放大。
 // 无 JS 时是普通的网格链接，内容不依赖脚本。
 import type { Photo } from '../data/site';
+import { Image } from 'astro:assets';
 
 type Props = { photos: Photo[] };
 const { photos } = Astro.props;
@@ -20,7 +21,7 @@ const layout = [
 
 // 竖长的手机照片裁成最多 3:4.35，避免一张照片高过整排
 const MAX_TALL = 1.45;
-const ratio = (p: Photo) => (p.h / p.w > MAX_TALL ? `1/${MAX_TALL}` : `${p.w}/${p.h}`);
+const ratio = (p: Photo) => (p.img.height / p.img.width > MAX_TALL ? `1/${MAX_TALL}` : `${p.img.width}/${p.img.height}`);
 ---
 
 <div class="pile" data-pile>
@@ -30,14 +31,24 @@ const ratio = (p: Photo) => (p.h / p.w > MAX_TALL ? `1/${MAX_TALL}` : `${p.w}/${
       return (
         <a
           class="print"
-          href={p.src}
+          href={p.img.src}
           data-i={i}
           data-caption={p.caption}
           style={`--x:${l.x}%;--y:${l.y}%;--r:${l.r}deg;--w:${l.w}%;--ar:${ratio(p)};z-index:${i + 1}`}
           aria-label={`查看照片：${p.caption}`}
           draggable="false"
         >
-          <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" draggable="false" />
+          <Image
+            src={p.img}
+            alt={p.alt}
+            widths={[320, 480, 640, 960]}
+            sizes="(min-width: 861px) 15rem, 46vw"
+            format="webp"
+            quality={72}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
           <span class="print-cap">{p.caption}</span>
         </a>
       );

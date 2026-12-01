@@ -14,6 +14,24 @@ function* walk(dir) {
   }
 }
 
+// srcset 里的每一档也要改写（Astro 的 Image 组件会生成 srcset）
+function mapSrcset(html, fn) {
+  return html.replace(/\b(srcset|imagesrcset)="([^"]*)"/g, (m, attr, list) => {
+    const next = list
+      .split(',')
+      .map((part) => {
+        const t = part.trim();
+        if (!t) return t;
+        const sp = t.search(/\s/);
+        const url = sp === -1 ? t : t.slice(0, sp);
+        if (!url.startsWith('/') || url.startsWith('//')) return t;
+        return fn(url) + (sp === -1 ? '' : t.slice(sp));
+      })
+      .join(', ');
+    return `${attr}="${next}"`;
+  });
+}
+
 let changed = 0;
 const usedJs = new Set();
 for (const file of walk(dist)) {
@@ -34,14 +52,21 @@ for (const file of walk(dist)) {
   // 部署到子路径（如 GitHub Pages 项目页）时，用 BASE_PATH 给这些绝对路径补上前缀
   const is404 = file.endsWith(`${sep}404.html`);
   const base = (process.env.BASE_PATH || '').replace(/\/+$/, '');
+  const relUrl = (p) => {
+    const target = p === '' || p.endsWith('/') ? p + 'index.html' : p;
+    return `${prefix}${target}`;
+  };
   const out = is404
     ? base
-      ? inlined.replace(/\b(href|src)="\/(?!\/)/g, (_, attr) => `${attr}="${base}/`)
+      ? mapSrcset(
+          inlined.replace(/\b(href|src)="\/(?!\/)/g, (_, attr) => `${attr}="${base}/`),
+          (u) => base + u,
+        )
       : inlined
-    : inlined.replace(/\b(href|src)="\/(?!\/)([^"]*)"/g, (_, attr, p) => {
-        const target = p === '' || p.endsWith('/') ? p + 'index.html' : p;
-        return `${attr}="${prefix}${target}"`;
-      });
+    : mapSrcset(
+        inlined.replace(/\b(href|src)="\/(?!\/)([^"]*)"/g, (_, attr, p) => `${attr}="${relUrl(p)}"`),
+        (u) => relUrl(u.slice(1)),
+      );
   if (out !== html) {
     writeFileSync(file, out);
     changed++;
