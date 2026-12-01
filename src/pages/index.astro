@@ -57,7 +57,7 @@ const works = projects.filter((p) => p.order > 1);
           我在找 Agent 产品与 Agent 产品工程师的实习。区别在于：我不只想写需求，也想自己把它跑起来。
         </p>
         <p class="block">
-          我的做法通常是三步。先把问题拆成 Agent 能执行的动作，再写工具让它真的能执行，最后搭一套评测确认它没有在骗自己——包括<span data-sketch="underline">确认评测本身没有骗我</span>。
+          我一般按四步做：先确定这个 Agent 要完成哪些任务、成功标准是什么；再拆成可执行的模块和执行循环，想清楚工具怎么调、状态怎么流转、什么时候重试或结束；然后把模块、工具和上下文接成一套能跑的系统；最后用评测集和线上 bad case 验证，也包括<span data-sketch="underline">确认评测本身没有判错</span>。
         </p>
         <p class="block note">
           这个网站按一次 Agent 执行的样子排下来：每一段是一个 step，左边那条线是轨迹。
