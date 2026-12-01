@@ -1,0 +1,338 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, steps, projects, lifePhotos } from '../data/site';
+import PhotoPile from '../components/PhotoPile.astro';
+import HeroArt from '../components/HeroArt.astro';
+import LogArt from '../components/LogArt.astro';
+
+const [sInput, sIntern, sWork, sEval, sResearch, sSide] = steps;
+const intern = projects.filter((p) => ['tapnow-cs-agent'].includes(p.slug));
+const works = projects.filter((p) => p.order > 1);
+---
+
+<Base title={`${profile.name}｜${profile.role}`}>
+  <header class="hero" data-anchor>
+    <HeroArt />
+    <div class="hero-copy">
+      <svg class="eyes" viewBox="0 0 200 120" aria-hidden="true">
+        <path class="brow" d="M18 20 C36 8 58 8 74 16" />
+        <path class="brow" d="M122 16 C140 6 162 8 180 20" />
+        <g class="lid">
+          <ellipse cx="50" cy="70" rx="34" ry="40" />
+          <ellipse cx="150" cy="70" rx="34" ry="40" />
+        </g>
+        <g class="pupils">
+          <path d="M54 58 L52 82" />
+          <path d="M146 58 L144 82" />
+        </g>
+      </svg>
+      <h1 class="hello-title" id="a-lead">Hi, I'm ByMax.</h1>
+      <div class="hero-text">
+        <p>在{profile.city}做 Agent，喜欢运动，同时也在研究 Agent Evolution。</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="log" data-anchor aria-labelledby="log-title">
+      <LogArt />
+      <div class="log-copy">
+        <h2 class="log-title" id="log-title">我做很多 Agent，<br />并把过程都写下来</h2>
+        <p class="log-text">已经上线的一个，是 Tapnow 客服 Agent。</p>
+        <div class="btns">
+          <a class="btn btn-solid" href="/work/tapnow-cs-agent/">读案例</a>
+          <a class="btn" href="#work">看作品</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="input" data-anchor aria-labelledby="input-title">
+      <header class="step-head">
+        <span class="step-no">{sInput.no}</span>
+        <h2 id="input-title">{sInput.title}</h2>
+        <span class="step-label">{sInput.label}</span>
+      </header>
+      <div class="step-body">
+        <p class="lead">
+          我在找 Agent 产品与 Agent 产品工程师的实习。区别在于：我不只想写需求，也想自己把它跑起来。
+        </p>
+        <p class="block">
+          我的做法通常是三步。先把问题拆成 Agent 能执行的动作，再写工具让它真的能执行，最后搭一套评测确认它没有在骗自己——包括<span data-sketch="underline">确认评测本身没有骗我</span>。
+        </p>
+        <p class="block note">
+          这个网站按一次 Agent 执行的样子排下来：每一段是一个 step，左边那条线是轨迹。
+        </p>
+        <div class="btns">
+          <a class="btn btn-solid" href="/work/tapnow-cs-agent/">从客服 Agent 开始读</a>
+          <a class="btn" href={`mailto:${profile.email}`}>写信给我</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="intern" data-anchor aria-labelledby="intern-title">
+      <header class="step-head">
+        <span class="step-no">{sIntern.no}</span>
+        <h2 id="intern-title">{sIntern.title}</h2>
+        <span class="step-label">{sIntern.label}</span>
+      </header>
+      <div class="step-body">
+        <div class="block">
+          <p class="block-title">2026.03 – 2026.07 · Tapnow · 产品工程师（实习）</p>
+          <div class="rows">
+            <a class="row" href="/work/tapnow-cs-agent/">
+              <span class="row-tag">客服 Agent · <span data-sketch="circle">已上线</span></span>
+              <span>
+                <span class="row-title">把客服 Agent 推上线</span>
+                <span class="row-desc">
+                  对比三种检索架构后定稿渐进式披露，线上实测单轮输入从 24K 降到 2–3K tokens；
+                  发现评测器本身在误判，修正后重判回收 236 条、0 回归。
+                </span>
+              </span>
+              <span class="row-go">读案例</span>
+            </a>
+            <div class="row">
+              <span class="row-tag">世界模型节点 · 2026.05 上线</span>
+              <span>
+                <span class="row-title">从文本 / 图片到可编辑世界</span>
+                <span class="row-desc">
+                  产品与交互设计：输入、世界生成、画布呈现、XYZ 空间移动、取景器与镜头参数固化，协同前后端上线并向公司高层演示。
+                </span>
+              </span>
+              <span class="row-go"></span>
+            </div>
+            <div class="row">
+              <span class="row-tag">Agentic EDM</span>
+              <span>
+                <span class="row-title">营销邮件的 Agent 工作流</span>
+                <span class="row-desc">
+                  用户分层 → 内容生成与质检 → 反垃圾 → 发送调度 → 回执分析；试用时发现预览与实际收件不一致，推动全量变体可见与三方比对。
+                </span>
+              </span>
+              <span class="row-go"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <p class="block-title">2026.07 – 至今 · 度小满 AI 顶尖人才计划 · 智能硬件产品负责人（实习）</p>
+          <div class="rows">
+            <div class="row">
+              <span class="row-tag">宠物 Agent · 原型机</span>
+              <span>
+                <span class="row-title">让 Agent 能调取一条证据链</span>
+                <span class="row-desc">
+                  把运动传感器、心率、麦克风与摄像头图像封装成 Agent 可调用的工具，支持按时间线回溯证据并给出判断——例如区分误食的只是草，还是需要立即就医的异物。
+                </span>
+              </span>
+              <span class="row-go"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <p class="block-title">2025 – 至今 · AdventureX · 市场负责人 / 生态合作</p>
+          <div class="rows">
+            <div class="row">
+              <span class="row-tag">国内规模最大的黑客松</span>
+              <span>
+                <span class="row-title">看过很多项目从想法到 Demo</span>
+                <span class="row-desc">
+                  负责市场策略、活动策划、对外传播与生态合作。
+                </span>
+              </span>
+              <span class="row-go"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="work" data-anchor aria-labelledby="work-title">
+      <header class="step-head">
+        <span class="step-no">{sWork.no}</span>
+        <h2 id="work-title">{sWork.title}</h2>
+        <span class="step-label">{sWork.label}</span>
+      </header>
+      <div class="step-body">
+        <p class="note">
+          黑客松 <span data-sketch-group="five">5 次冠军</span>。下面按"它解决什么"排，不按比赛排。
+        </p>
+        <div class="rows" style="margin-top:1.5rem">
+          {
+            works.map((p) =>
+              p.href ? (
+                <a class="row" href={p.href}>
+                  <span class="row-tag">{p.tag}</span>
+                  <span>
+                    <span class="row-title">{p.title}</span>
+                    <span class="row-desc">{p.desc}</span>
+                  </span>
+                  <span class="row-go">读案例</span>
+                </a>
+              ) : (
+                <div class="row">
+                  <span class="row-tag">{p.tag}</span>
+                  <span>
+                    <span class="row-title">{p.title}</span>
+                    <span class="row-desc">{p.desc}</span>
+                  </span>
+                  <span class="row-go" />
+                </div>
+              ),
+            )
+          }
+        </div>
+        <p class="block note">
+          另有两项：TRAE Hackathon 二等奖（多人格 Multi-Agent 辩论系统）、小红书巅峰黑客松（桌面宠物机器人，活动后项目用户群近 500 人）。
+        </p>
+      </div>
+    </section>
+
+    <section class="step" id="eval" data-anchor aria-labelledby="eval-title">
+      <header class="step-head">
+        <span class="step-no">{sEval.no}</span>
+        <h2 id="eval-title">{sEval.title}</h2>
+        <span class="step-label">{sEval.label}</span>
+      </header>
+      <div class="step-body">
+        <p class="lead">
+          我信不过测量工具。上线前先确认评测本身是对的，再谈 Agent 好不好。
+        </p>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-value">760</span>
+            <span class="metric-label">条评测用例，含线上 bad case、红队与知识召回</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value" data-sketch="circle">236</span>
+            <span class="metric-label">条误判在修正裁判口径后回收，0 回归</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">3 层</span>
+            <span class="metric-label">规则检查、LLM Judge、并发延迟</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">215</span>
+            <span class="metric-label">条红队用例，覆盖提示词注入与越权承诺</span>
+          </div>
+        </div>
+        <div class="block">
+          <p>
+            第一轮跑出来的失败里，大部分不是 Agent 答错，而是评测器判错：阈值和评审标准自相矛盾，规则正则把"拒答时复述系统提示词"当成了泄漏。逐条复核完之后，<span data-sketch="underline">改的是裁判，不是模型</span>。
+          </p>
+          <p class="block note">
+            同样的习惯也用在下游测试上：延迟必须排除背景负载与网络抖动之后再测，口径固定为完整回复耗时，而不是首 token。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="research" data-anchor aria-labelledby="research-title">
+      <header class="step-head">
+        <span class="step-no">{sResearch.no}</span>
+        <h2 id="research-title">{sResearch.title}</h2>
+        <span class="step-label">{sResearch.label}</span>
+      </header>
+      <div class="step-body">
+        <p class="lead">
+          Agent 从过去任务里学到的经验，换个场景就可能变成误导。我想弄清它在压缩和复用时丢掉了什么。
+        </p>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-value">231 / 84 / 90</span>
+            <span class="metric-label">AppWorld 按场景切分的学习流、留出集、迁移集</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">47</span>
+            <span class="metric-label">项离线单测，覆盖置信度更新与切分防泄漏</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">4 + 3</span>
+            <span class="metric-label">个对照组与单点消融组</span>
+          </div>
+        </div>
+        <div class="btns">
+          <a class="btn" href="/work/pearl/">读研究笔记</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="side" data-anchor aria-labelledby="side-title">
+      <header class="step-head">
+        <span class="step-no">{sSide.no}</span>
+        <h2 id="side-title">{sSide.title}</h2>
+        <span class="step-label">{sSide.label}</span>
+      </header>
+      <div class="step-body">
+        <p class="lead">
+          工作之外，我在山上。越野跑过很多场，二三十公里，最长四十公里。
+        </p>
+        <p class="block">
+          跑山是我放松最好的方式，也有点像调 Agent：路线提前规划好，但真正跑起来，天气、补给、腿的状态都会变，得边跑边改。没有哪一场是按计划完成的。
+        </p>
+        <p class="block note">
+          也爬雪山、攀岩，喜欢看各种奇奇怪怪的展，前段时间刚从日本回来。<span class="hint-fine">照片可以拖着玩，点开看大图。</span><span class="hint-coarse">点开照片看大图。</span>
+        </p>
+        <div data-sketch-group="ridge"><PhotoPile photos={lifePhotos} /></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" data-anchor>
+    <div class="footer-in">
+      <div>
+        <h2>聊聊 Agent</h2>
+        <p class="note" style="margin-top:0.75rem">
+          对 Agent 的评测、上下文或者一次具体的失败案例感兴趣，都欢迎来信。
+        </p>
+      </div>
+      <nav class="footer-links" aria-label="联系方式">
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href={profile.github} rel="noopener">{profile.githubLabel}</a>
+        <a href={profile.research} rel="noopener">{profile.researchLabel}</a>
+      </nav>
+      <p class="footer-meta">
+        {profile.education}　·　{profile.availability}
+      </p>
+    </div>
+  </footer>
+  <script>
+    // 第二屏的插画滚到眼前才开始画
+    const log = document.querySelector('.log');
+    if (log) {
+      if ('IntersectionObserver' in window) {
+        const seen = new IntersectionObserver(
+          (es) => {
+            if (es.some((e) => e.isIntersecting)) {
+              log.classList.add('is-seen');
+              seen.disconnect();
+            }
+          },
+          { threshold: 0.25 },
+        );
+        seen.observe(log);
+      } else {
+        log.classList.add('is-seen');
+      }
+    }
+
+    const eyes = document.querySelector<SVGSVGElement>('.eyes');
+    const pupils = eyes?.querySelector<SVGGElement>('.pupils');
+    if (eyes && pupils && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      addEventListener('pointermove', (e) => {
+        const r = eyes.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, d / 400);
+        pupils.style.transform = `translate(${((dx / d) * 12 * k).toFixed(1)}px, ${((dy / d) * 10 * k).toFixed(1)}px)`;
+      }, { passive: true });
+      const blink = () => {
+        eyes.classList.add('blink');
+        setTimeout(() => eyes.classList.remove('blink'), 140);
+        setTimeout(blink, 2600 + Math.random() * 3200);
+      };
+      setTimeout(blink, 2000);
+    }
+  </script>
+</Base>

@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { cases, profile } from '../../data/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('cases');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, meta: cases.find((c) => c.slug === entry.id)! },
+  }));
+}
+
+const { entry, meta } = Astro.props;
+const { Content } = await render(entry);
+
+const sorted = [...cases].sort((a, b) => a.order - b.order);
+const i = sorted.findIndex((c) => c.slug === meta.slug);
+const prev = sorted[i - 1];
+const next = sorted[i + 1];
+---
+
+<Base title={`${meta.title}｜${profile.name}`} description={meta.summary}>
+  <article>
+    <header class="case-head" data-anchor>
+      <a class="case-kicker" href="/">← {profile.name}</a>
+      <p class="case-kicker">{meta.kicker}</p>
+      <h1>{meta.title}</h1>
+      <p class="case-summary">{meta.summary}</p>
+      <dl class="case-meta">
+        <div><dt>角色</dt><dd>{meta.role}</dd></div>
+        <div><dt>时间</dt><dd>{meta.period}</dd></div>
+        <div><dt>状态</dt><dd>{meta.status}</dd></div>
+      </dl>
+    </header>
+
+    <div class="prose" data-anchor>
+      <Content />
+    </div>
+
+    <nav class="pager" aria-label="案例导航">
+      {
+        prev ? (
+          <a href={`/work/${prev.slug}/`}>
+            <span class="dir">上一个</span>
+            <span>{prev.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          <a class="next" href={`/work/${next.slug}/`}>
+            <span class="dir">下一个</span>
+            <span>{next.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </article>
+</Base>

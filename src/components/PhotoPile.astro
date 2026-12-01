@@ -1,0 +1,284 @@
+---
+// 照片堆：像一叠洗出来的照片，可以拖动，点击放大。
+// 无 JS 时是普通的网格链接，内容不依赖脚本。
+import type { Photo } from '../data/site';
+
+type Props = { photos: Photo[] };
+const { photos } = Astro.props;
+
+// 固定的旋转与位置，保证每次渲染一致（桌面端的散落布局）
+const layout = [
+  { x: 1, y: 3, r: -4, w: 20 },
+  { x: 24, y: 0, r: 2.5, w: 27 },
+  { x: 54, y: 4, r: -1.8, w: 21 },
+  { x: 78, y: 0, r: 3.8, w: 19 },
+  { x: 3, y: 50, r: 3, w: 18 },
+  { x: 24, y: 44, r: -2.6, w: 26 },
+  { x: 52, y: 52, r: 1.8, w: 24 },
+  { x: 79, y: 47, r: -4.5, w: 19 },
+];
+
+// 竖长的手机照片裁成最多 3:4.35，避免一张照片高过整排
+const MAX_TALL = 1.45;
+const ratio = (p: Photo) => (p.h / p.w > MAX_TALL ? `1/${MAX_TALL}` : `${p.w}/${p.h}`);
+---
+
+<div class="pile" data-pile>
+  {
+    photos.map((p, i) => {
+      const l = layout[i % layout.length];
+      return (
+        <a
+          class="print"
+          href={p.src}
+          data-i={i}
+          data-caption={p.caption}
+          style={`--x:${l.x}%;--y:${l.y}%;--r:${l.r}deg;--w:${l.w}%;--ar:${ratio(p)};z-index:${i + 1}`}
+          aria-label={`查看照片：${p.caption}`}
+          draggable="false"
+        >
+          <img src={p.src} width={p.w} height={p.h} alt={p.alt} loading="lazy" decoding="async" draggable="false" />
+          <span class="print-cap">{p.caption}</span>
+        </a>
+      );
+    })
+  }
+</div>
+
+<dialog class="lightbox" data-lightbox aria-label="照片">
+  <figure>
+    <img alt="" data-lb-img />
+    <figcaption data-lb-cap></figcaption>
+  </figure>
+  <div class="lb-nav">
+    <button type="button" data-lb-prev aria-label="上一张">←</button>
+    <button type="button" data-lb-close aria-label="关闭">关闭</button>
+    <button type="button" data-lb-next aria-label="下一张">→</button>
+  </div>
+</dialog>
+
+<style>
+  .pile {
+    position: relative;
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+  }
+
+  .print {
+    position: relative;
+    display: block;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    padding: 6px 6px 0;
+    box-shadow: 0 1px 2px rgb(22 24 29 / 0.06), 0 10px 24px -14px rgb(22 24 29 / 0.35);
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .print img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar);
+    object-fit: cover;
+    object-position: 50% 35%;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .print-cap {
+    display: block;
+    padding: 0.4rem 0.15rem 0.5rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  /* 桌面：散落的一叠，可以拖 */
+  @media (min-width: 861px) {
+    .pile {
+      display: block;
+      height: clamp(34rem, 62vw, 46rem);
+    }
+
+    .print {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r)) scale(var(--s, 1));
+      transition: transform 0.35s var(--ease), box-shadow 0.25s var(--ease);
+      cursor: grab;
+      will-change: auto;
+    }
+
+    .print:hover {
+      --s: 1.025;
+      box-shadow: 0 2px 4px rgb(22 24 29 / 0.08), 0 18px 34px -16px rgb(22 24 29 / 0.45);
+    }
+
+    .print.dragging {
+      --s: 1.05;
+      cursor: grabbing;
+      transition: box-shadow 0.2s var(--ease);
+      box-shadow: 0 4px 8px rgb(22 24 29 / 0.1), 0 28px 48px -18px rgb(22 24 29 / 0.5);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .print {
+      transition: none !important;
+    }
+  }
+
+  .lightbox {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    max-width: min(92vw, 60rem);
+    max-height: 92vh;
+    color: var(--ink);
+  }
+
+  .lightbox::backdrop {
+    background: rgb(250 247 240 / 0.94);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .lightbox::backdrop {
+      background: rgb(20 22 27 / 0.94);
+    }
+  }
+
+  .lightbox figure {
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+    justify-items: center;
+  }
+
+  .lightbox img {
+    max-width: 100%;
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 20px 50px -20px rgb(22 24 29 / 0.5);
+  }
+
+  .lightbox figcaption {
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .lb-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+
+  .lb-nav button {
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 0.35rem 1rem;
+    cursor: pointer;
+  }
+
+  .lb-nav button:hover,
+  .lb-nav button:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>
+
+<script>
+  const pile = document.querySelector<HTMLElement>('[data-pile]');
+  const dlg = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const lbImg = dlg?.querySelector<HTMLImageElement>('[data-lb-img]');
+  const lbCap = dlg?.querySelector<HTMLElement>('[data-lb-cap]');
+  const prints = pile ? Array.from(pile.querySelectorAll<HTMLAnchorElement>('.print')) : [];
+  const wide = window.matchMedia('(min-width: 861px)');
+  let current = 0;
+  let top = prints.length;
+
+  function open(i: number) {
+    if (!dlg || !lbImg || !lbCap) return;
+    current = (i + prints.length) % prints.length;
+    const a = prints[current];
+    const img = a.querySelector('img');
+    lbImg.src = a.href;
+    lbImg.alt = img?.alt ?? '';
+    lbCap.textContent = a.dataset.caption ?? '';
+    if (!dlg.open) dlg.showModal();
+  }
+
+  dlg?.querySelector('[data-lb-prev]')?.addEventListener('click', () => open(current - 1));
+  dlg?.querySelector('[data-lb-next]')?.addEventListener('click', () => open(current + 1));
+  dlg?.querySelector('[data-lb-close]')?.addEventListener('click', () => dlg.close());
+  dlg?.addEventListener('click', (e) => {
+    if (e.target === dlg) dlg.close();
+  });
+  dlg?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') open(current - 1);
+    if (e.key === 'ArrowRight') open(current + 1);
+  });
+
+  for (const [i, a] of prints.entries()) {
+    let sx = 0;
+    let sy = 0;
+    let bx = 0;
+    let by = 0;
+    let moved = false;
+    let down = false;
+
+    a.addEventListener('pointerdown', (e) => {
+      if (!wide.matches || e.button !== 0) return;
+      down = true;
+      moved = false;
+      sx = e.clientX;
+      sy = e.clientY;
+      bx = parseFloat(a.style.getPropertyValue('--dx')) || 0;
+      by = parseFloat(a.style.getPropertyValue('--dy')) || 0;
+      a.setPointerCapture(e.pointerId);
+      a.style.zIndex = String(++top);
+    });
+
+    a.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      const dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true;
+      a.classList.add('dragging');
+      a.style.setProperty('--dx', `${bx + dx}px`);
+      a.style.setProperty('--dy', `${by + dy}px`);
+    });
+
+    const end = () => {
+      down = false;
+      a.classList.remove('dragging');
+    };
+    a.addEventListener('pointerup', end);
+    a.addEventListener('pointercancel', end);
+
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (moved) {
+        moved = false;
+        return;
+      }
+      open(i);
+    });
+  }
+</script>

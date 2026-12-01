@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+import Trajectory from '../components/Trajectory.astro';
+
+type Props = {
+  title: string;
+  description?: string;
+};
+
+const {
+  title,
+  description = '骆艺恒，Agent 产品工程师。定义 Agent 的任务流、工具与上下文，自己写代码验证，自己搭评测证明它可靠。',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.remove('no-js');
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <Trajectory />
+      <slot />
+    </div>
+  </body>
+</html>

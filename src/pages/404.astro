@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile } from '../data/site';
+---
+
+<Base title={`没找到这一步｜${profile.name}`}>
+  <header class="hero" data-anchor>
+    <div class="hero-inner">
+      <p class="hero-eyebrow">404</p>
+      <h1>这一步不在轨迹里</h1>
+      <p class="hero-lede">链接可能打错了，或者这个页面已经移走。</p>
+      <div class="btns">
+        <a class="btn btn-solid" href="/">回到首页</a>
+        <a class="btn" href="/work/tapnow-cs-agent/">读客服 Agent 案例</a>
+      </div>
+    </div>
+  </header>
+  <footer class="footer" data-anchor></footer>
+</Base>

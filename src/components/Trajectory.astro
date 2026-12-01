@@ -1,0 +1,194 @@
+---
+// 一条笔：每一笔都锚定在真实元素上（下划线、圈、对勾、山脊、循环图），
+// 笔在板块之间横扫到另一侧再继续下行。滚动到哪，笔就画到哪。
+// 规划见 src/scripts/pen/plan.ts，编译见 pen.ts。
+---
+
+<svg class="trail" id="trail" aria-hidden="true" focusable="false"></svg>
+<div class="tip" id="tip" aria-hidden="true"><span></span></div>
+
+<script>
+  import { plan } from '../scripts/pen/plan';
+  import { compile, arcAtY, pointAt, type Compiled } from '../scripts/pen/pen';
+  import { clamp } from '../scripts/pen/geometry';
+
+  const svg = document.querySelector<SVGSVGElement>('#trail');
+  const tip = document.querySelector<HTMLElement>('#tip');
+  const page = svg?.parentElement as HTMLElement | null;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = window.matchMedia('(max-width: 860px)');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  type StrokeEl = { el: SVGPathElement; a: number; len: number; shown: number };
+  const strokeEls: StrokeEl[] = [];
+  let cp: Compiled | null = null;
+  let reach = 0; // 笔当前已画到的弧长
+  let goal = 0; // 滚动换算出的目标弧长
+  let vel = 0;
+  let raf = 0;
+  let last = 0;
+  let sm = 0; // 平滑后的滚动位置
+
+  function build(): boolean {
+    if (!svg || !page || narrow.matches) return false;
+    const w = page.clientWidth;
+    const h = page.scrollHeight;
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', String(w));
+    svg.setAttribute('height', String(h));
+    try {
+      cp = compile(plan(page, w), 2);
+    } catch (err) {
+      svg.setAttribute('data-build-error', String((err as Error)?.message ?? err));
+      cp = null;
+      return false;
+    }
+    svg.removeAttribute('data-build-error');
+    while (strokeEls.length < cp.strokes.length) {
+      const el = document.createElementNS(NS, 'path');
+      el.setAttribute('class', 'stroke');
+      el.setAttribute('fill', 'none');
+      svg.appendChild(el);
+      strokeEls.push({ el, a: 0, len: 0, shown: -1 });
+    }
+    while (strokeEls.length > cp.strokes.length) strokeEls.pop()!.el.remove();
+    cp.strokes.forEach((s, i) => {
+      const n = strokeEls[i];
+      n.a = s.a;
+      n.len = Math.max(0.1, s.b - s.a);
+      n.shown = -1;
+      n.el.setAttribute('d', s.d);
+      n.el.setAttribute('pathLength', n.len.toFixed(2));
+      n.el.style.strokeWidth = `${s.w}px`;
+    });
+    svg.setAttribute('data-strokes', String(cp.strokes.length));
+    svg.setAttribute('data-total', String(Math.round(cp.total)));
+    return true;
+  }
+
+  // 视口下方 72% 处是笔尖的目标位置；接近页底时放到更靠下，保证能画完
+  function targetArc(y: number) {
+    if (!cp) return 0;
+    const vh = window.innerHeight;
+    const top = page!.getBoundingClientRect().top + window.scrollY;
+    const maxS = Math.max(1, document.documentElement.scrollHeight - vh);
+    const k = clamp((y - (maxS - vh * 0.7)) / (vh * 0.7), 0, 1);
+    const f = 0.72 + 0.5 * k * k * (3 - 2 * k);
+    return Math.max(arcAtY(cp.track, y - top + vh * f, cp.total), cp.intro);
+  }
+
+  function paint() {
+    if (!cp) return;
+    for (const n of strokeEls) {
+      const t = clamp(reach - n.a, 0, n.len);
+      const v = t <= 0.01 ? 0 : t >= n.len - 0.01 ? n.len : t;
+      if (v === n.shown) continue;
+      n.shown = v;
+      n.el.style.visibility = v ? '' : 'hidden';
+      n.el.style.strokeDasharray = v >= n.len ? 'none' : `${v.toFixed(2)} ${(n.len + 1).toFixed(2)}`;
+    }
+    if (tip) {
+      const [x, y, dx, dy] = pointAt(cp.track, clamp(reach, 0, cp.total));
+      const rot = clamp(dx / (Math.hypot(dx, dy) || 1), -1, 1) * 14;
+      tip.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
+      tip.classList.toggle('on', reach > 40 && reach < cp.total - 2);
+    }
+  }
+
+  function frame(now: number) {
+    raf = 0;
+    if (!cp) return;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    sm += (window.scrollY - sm) * (1 - Math.exp(-dt / 0.14));
+    if (Math.abs(window.scrollY - sm) < 0.5) sm = window.scrollY;
+    goal = targetArc(sm);
+    const diff = goal - reach;
+    // 向前画有速度上限（圈和下划线要一笔一笔画出来），回退可以快一点
+    const want = diff >= 0 ? Math.min(reach < cp.intro ? 1300 : 3200, diff / 0.2 + 30) : Math.max(-6000, diff / 0.12 - 30);
+    vel += (want - vel) * (1 - Math.exp(-dt / 0.09));
+    let next = reach + vel * dt;
+    if ((diff >= 0 && next > goal) || (diff < 0 && next < goal)) {
+      next = goal;
+      vel = 0;
+    }
+    reach = next;
+    paint();
+    if (Math.abs(goal - reach) > 0.4 || sm !== window.scrollY) raf = requestAnimationFrame(frame);
+    else {
+      reach = goal;
+      vel = 0;
+      paint();
+    }
+  }
+
+  function kick() {
+    if (!cp) return;
+    if (reduce.matches) {
+      reach = cp.total;
+      paint();
+      return;
+    }
+    if (!raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+
+  function relayout() {
+    if (!build() || !cp) {
+      if (tip) tip.classList.remove('on');
+      return;
+    }
+    document.documentElement.setAttribute('data-line', '');
+    if (reduce.matches) {
+      reach = cp.total;
+      paint();
+      return;
+    }
+    sm = window.scrollY;
+    reach = window.scrollY < 40 ? 0 : targetArc(sm);
+    vel = 0;
+    paint();
+    kick();
+  }
+
+  let timer = 0;
+  function schedule() {
+    clearTimeout(timer);
+    timer = window.setTimeout(relayout, 160);
+  }
+
+  function init() {
+    if (!svg || !page) return;
+    relayout();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    narrow.addEventListener('change', schedule);
+
+    // 当前所在的板块点亮步骤编号
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle('is-active', e.isIntersecting);
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    for (const e of document.querySelectorAll('.step, .hero')) io.observe(e);
+
+    // 页面高度会随懒加载的图片变化：同时观察 .page 和 body，图片加载完也重建
+    const ro = new ResizeObserver(schedule);
+    ro.observe(document.body);
+    ro.observe(page);
+    document.addEventListener(
+      'load',
+      (e) => {
+        if (e.target instanceof HTMLImageElement) schedule();
+      },
+      true,
+    );
+  }
+
+  if (document.fonts?.ready) document.fonts.ready.then(schedule);
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', init);
+  else init();
+</script>

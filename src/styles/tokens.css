@@ -1,0 +1,58 @@
+/* ── 设计令牌 ─────────────────────────────────────────────
+   奶油纸底 + 钴蓝墨水：文字、线和插画都用同一支蓝笔。
+   ──────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'Outfit';
+  src: url('/fonts/outfit.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --cobalt: #0033e6;
+  --cream: #fff6ea;
+  --cream-2: #ffeed8;
+  --lavender: #c8b5ff;
+
+  --paper: var(--cream);
+  --paper-deep: var(--cream-2);
+  --paper-sink: #ffe4c2;
+  --ink: var(--cobalt);
+  --ink-soft: #1f47e8;
+  --muted: #5a73e0;
+  --accent: var(--cobalt);
+  --accent-soft: var(--lavender);
+  --rule: #0033e626;
+  --rule-strong: #0033e64d;
+
+  /* 西文走 Outfit（圆润几何体），中文落到系统黑体 */
+  --font-display: 'Outfit', 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-body: 'Outfit', -apple-system, 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans CJK SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  --font-mono: 'Outfit', ui-rounded, system-ui, sans-serif;
+
+  --rail: 4.5rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --measure: 62ch;
+  --maxw: 68rem;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #181b23;
+    --paper-deep: #21252f;
+    --paper-sink: #2a2f3b;
+    --ink: var(--cream-2);
+    --ink-soft: #f1e4d0;
+    --muted: #a3b6ff;
+    --accent: #a3b6ff;
+    --accent-soft: #2c3566;
+    --rule: #ffeed829;
+    --rule-strong: #ffeed84d;
+    color-scheme: dark;
+  }
+}

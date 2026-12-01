@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# 私人资料，不进公开仓库
+简历*.md
+资料收集.md
+resume/
+.claude/
